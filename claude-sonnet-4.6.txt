@@ -1,0 +1,983 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `54d89815-5e72-4675-b290-c3ad968e12f8`  
+> - **Started:** 4/20/2026, 7:09:13 AM  
+> - **Duration:** 1m 16s  
+> - **Exported:** 4/20/2026, 7:10:29 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_f0718129.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_f0718129.txt.**
+
+/tmp/prompt_f0718129.txt
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: encode/httpx
+7. - Local repo: /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo  (read & edit files here)
+8. - Docker container: bugbash-21a72dc6  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## CLI output header casing changed after upgrade
+12. 
+13. I just upgraded httpx to the latest version and I'm noticing that the command-line tool is now changing the casing of HTTP response headers in its output. Previously when I ran something like `httpx http://myserver/api/data`, the headers would show up exactly as the server sent them — for example `content-type: application/json` or `server: nginx`. Now they're all being capitalized differently, like `Content-Type: application/json` and `Server: nginx`.
+14. 
+15. This is breaking a few things in my workflow. I have a shell script that parses the httpx output and greps for specific headers by name — for example `grep '^content-type:'` — and those are all failing now because the casing is different. I also have some monitoring that diffs httpx output snapshots over time to detect when servers change their response headers, and those diffs are now all flagged as changed even though the servers haven't actually changed anything.
+16. 
+17. I'm also noticing something weird with the date header. I used to be able to strip it out easily from the output with a simple pattern match, but now it seems like it's formatted differently and my filters don't catch it anymore.
+18. 
+19. I'm on Python 3.9 on Ubuntu. I wonder if maybe a dependency got updated? I know httpx uses rich for the terminal output — maybe a new version of rich is changing how things render? Or maybe there was some kind of Unicode normalization change in a Python update?
+20. 
+21. Is this an intentional change? HTTP headers are supposed to be case-insensitive in the protocol, but the way tools display them matters for downstream processing. It would be nice if the CLI preserved the original casing from the server response, like curl does.
+22. 
+23. Also, I haven't confirmed this, but I think the JSON output ordering might have changed too? The keys in JSON responses seem to come out in a different order than before. Not sure if that's related.
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-21a72dc6 bash -c "cd /repo && pip install -e '.[cli]'"
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-21a72dc6 bash -c "cd /repo && python3 -m pytest tests/test_main.py::test_auth tests/test_main.py::test_binary tests/test_main.py::test_follow_redirects tests/test_main.py::test_get tests/test_main.py::test_json tests/test_main.py::test_post tests/test_main.py::test_redirects tests/test_main.py::test_verbose -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-21a72dc6 bash -c "cd /repo && python3 -m pytest tests/test_main.py::test_auth tests/test_main.py::test_binary tests/test_main.py::test_follow_redirects tests/test_main.py::test_get tests/test_main.py::test_json tests/test_main.py::test_post tests/test_main.py::test_redirects tests/test_main.py::test_verbose -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo/httpx.**
+
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo/httpx
+
+<details>
+<summary>19 lines</summary>
+
+```
+__init__.py
+__version__.py
+_api.py
+_auth.py
+_client.py
+_config.py
+_content.py
+_decoders.py
+_exceptions.py
+_main.py
+_models.py
+_multipart.py
+_status_codes.py
+_transports
+_types.py
+_urlparse.py
+_urls.py
+_utils.py
+py.typed
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo/httpx/_main.py.**
+
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo/httpx/_main.py
+
+<details>
+<summary>542 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import functools
+4. import json
+5. import sys
+6. import typing
+7. 
+8. import click
+9. import pygments.lexers
+10. import pygments.util
+11. import rich.console
+12. import rich.markup
+13. import rich.progress
+14. import rich.syntax
+15. import rich.table
+16. 
+17. from ._client import Client
+18. from ._exceptions import RequestError
+19. from ._models import SENSITIVE_HEADERS, Response
+20. from ._status_codes import codes
+21. 
+22. if typing.TYPE_CHECKING:
+23.     import httpcore  # pragma: no cover
+24. 
+25. 
+26. def print_help() -> None:
+27.     console = rich.console.Console()
+28. 
+29.     console.print("[bold]HTTPX :butterfly:", justify="center")
+30.     console.print()
+31.     console.print("A next generation HTTP client.", justify="center")
+32.     console.print()
+33.     console.print(
+34.         "Usage: [bold]httpx[/bold] [cyan]<URL> [OPTIONS][/cyan] ", justify="left"
+35.     )
+36.     console.print()
+37. 
+38.     table = rich.table.Table.grid(padding=1, pad_edge=True)
+39.     table.add_column("Parameter", no_wrap=True, justify="left", style="bold")
+40.     table.add_column("Description")
+41.     table.add_row(
+42.         "-m, --method [cyan]METHOD",
+43.         "Request method, such as GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD.\n"
+44.         "[Default: GET, or POST if a request body is included]",
+45.     )
+46.     table.add_row(
+47.         "-p, --params [cyan]<NAME VALUE> ...",
+48.         "Query parameters to include in the request URL.",
+49.     )
+50.     table.add_row(
+51.         "-c, --content [cyan]TEXT", "Byte content to include in the request body."
+52.     )
+53.     table.add_row(
+54.         "-d, --data [cyan]<NAME VALUE> ...", "Form data to include in the request body."
+55.     )
+56.     table.add_row(
+57.         "-f, --files [cyan]<NAME FILENAME> ...",
+58.         "Form files to include in the request body.",
+59.     )
+60.     table.add_row("-j, --json [cyan]TEXT", "JSON data to include in the request body.")
+61.     table.add_row(
+62.         "-h, --headers [cyan]<NAME VALUE> ...",
+63.         "Include additional HTTP headers in the request.",
+64.     )
+65.     table.add_row(
+66.         "--cookies [cyan]<NAME VALUE> ...", "Cookies to include in the request."
+67.     )
+68.     table.add_row(
+69.         "--auth [cyan]<USER PASS>",
+70.         "Username and password to include in the request. Specify '-' for the password"
+71.         " to use a password prompt. Note that using --verbose/-v will expose"
+72.         " the Authorization header, including the password encoding"
+73.         " in a trivially reversible format.",
+74.     )
+75. 
+76.     table.add_row(
+77.         "--proxy [cyan]URL",
+78.         "Send the request via a proxy. Should be the URL giving the proxy address.",
+79.     )
+80. 
+81.     table.add_row(
+82.         "--timeout [cyan]FLOAT",
+83.         "Timeout value to use for network operations, such as establishing the"
+84.         " connection, reading some data, etc... [Default: 5.0]",
+85.     )
+86. 
+87.     table.add_row("--follow-redirects", "Automatically follow redirects.")
+88.     table.add_row("--no-verify", "Disable SSL verification.")
+89.     table.add_row(
+90.         "--http2", "Send the request using HTTP/2, if the remote server supports it."
+91.     )
+92. 
+93.     table.add_row(
+94.         "--download [cyan]FILE",
+95.         "Save the response content as a file, rather than displaying it.",
+96.     )
+97. 
+98.     table.add_row("-v, --verbose", "Verbose output. Show request as well as response.")
+99.     table.add_row("--help", "Show this message and exit.")
+100.     console.print(table)
+101. 
+102. 
+103. def get_lexer_for_response(response: Response) -> str:
+104.     content_type = response.headers.get("Content-Type")
+105.     if content_type is not None:
+106.         mime_type, _, _ = content_type.partition(";")
+107.         try:
+108.             return typing.cast(
+109.                 str, pygments.lexers.get_lexer_for_mimetype(mime_type.strip()).name
+110.             )
+111.         except pygments.util.ClassNotFound:  # pragma: no cover
+112.             pass
+113.     return ""  # pragma: no cover
+114. 
+115. 
+116. def _normalize_header_name(name: bytes) -> str:
+117.     """
+118.     Normalize a header name to Title-Case for display purposes.
+119. 
+120.     For example, ``content-type`` becomes ``Content-Type``.
+121.     """
+122.     return name.decode("ascii").title()
+123. 
+124. 
+125. def _format_header_value(
+126.     name: str, value: bytes, *, mask_sensitive: bool = False
+127. ) -> str:
+128.     """
+129.     Format a header value, optionally masking sensitive headers.
+130.     """
+131.     decoded = value.decode("ascii")
+132.     if mask_sensitive and name.lower() in SENSITIVE_HEADERS:
+133.         return "[secure]"
+134.     return decoded
+135. 
+136. 
+137. def format_request_headers(
+138.     request: httpcore.Request, http2: bool = False, *, verbose: bool = False
+139. ) -> str:
+140.     version = "HTTP/2" if http2 else "HTTP/1.1"
+141.     headers = [
+142.         (name.lower() if http2 else name, value) for name, value in request.headers
+143.     ]
+144.     method = request.method.decode("ascii")
+145.     target = request.url.target.decode("ascii")
+146.     mask_sensitive = not verbose
+147.     lines = [f"{method} {target} {version}"] + [
+148.         f"{_normalize_header_name(name)}: "
+149.         f"{_format_header_value(_normalize_header_name(name), value, mask_sensitive=mask_sensitive)}"
+150.         for name, value in headers
+151.     ]
+152.     return "\n".join(lines)
+153. 
+154. 
+155. def format_response_headers(
+156.     http_version: bytes,
+157.     status: int,
+158.     reason_phrase: bytes | None,
+159.     headers: list[tuple[bytes, bytes]],
+160. ) -> str:
+161.     version = http_version.decode("ascii")
+162.     reason = (
+163.         codes.get_reason_phrase(status)
+164.         if not reason_phrase
+165.         else reason_phrase.decode("ascii")
+166.     )
+167.     lines = [f"{version} {status} {reason}"] + [
+168.         f"{_normalize_header_name(name)}: {value.decode('ascii')}"
+169.         for name, value in headers
+170.     ]
+171.     return "\n".join(lines)
+172. 
+173. 
+174. def print_request_headers(
+175.     request: httpcore.Request, http2: bool = False, *, verbose: bool = False
+176. ) -> None:
+177.     console = rich.console.Console()
+178.     http_text = format_request_headers(request, http2=http2, verbose=verbose)
+179.     syntax = rich.syntax.Syntax(http_text, "http", theme="ansi_dark", word_wrap=True)
+180.     console.print(syntax)
+181.     syntax = rich.syntax.Syntax("", "http", theme="ansi_dark", word_wrap=True)
+182.     console.print(syntax)
+183. 
+184. 
+185. def print_response_headers(
+186.     http_version: bytes,
+187.     status: int,
+188.     reason_phrase: bytes | None,
+189.     headers: list[tuple[bytes, bytes]],
+190. ) -> None:
+191.     console = rich.console.Console()
+192.     http_text = format_response_headers(http_version, status, reason_phrase, headers)
+193.     syntax = rich.syntax.Syntax(http_text, "http", theme="ansi_dark", word_wrap=True)
+194.     console.print(syntax)
+195.     syntax = rich.syntax.Syntax("", "http", theme="ansi_dark", word_wrap=True)
+196.     console.print(syntax)
+197. 
+198. 
+199. def print_response(response: Response) -> None:
+200.     console = rich.console.Console()
+201.     lexer_name = get_lexer_for_response(response)
+202.     if lexer_name:
+203.         if lexer_name.lower() == "json":
+204.             try:
+205.                 data = response.json()
+206.                 text = json.dumps(data, indent=4, sort_keys=True)
+207.             except ValueError:  # pragma: no cover
+208.                 text = response.text
+209.         else:
+210.             text = response.text
+211. 
+212.         syntax = rich.syntax.Syntax(text, lexer_name, theme="ansi_dark", word_wrap=True)
+213.         console.print(syntax)
+214.     else:
+215.         content = response.content
+216.         size = len(content)
+217.         console.print(f"<{size} bytes of binary data>")
+218.         if size > 0:
+219.             preview_size = min(size, 64)
+220.             hex_preview = content[:preview_size].hex(" ")
+221.             console.print(f"  Preview: {hex_preview}{'...' if size > preview_size else ''}")
+222. 
+223. 
+224. _PCTRTT = typing.Tuple[typing.Tuple[str, str], ...]
+225. _PCTRTTT = typing.Tuple[_PCTRTT, ...]
+226. _PeerCertRetDictType = typing.Dict[str, typing.Union[str, _PCTRTTT, _PCTRTT]]
+227. 
+228. 
+229. def format_certificate(cert: _PeerCertRetDictType) -> str:  # pragma: no cover
+230.     lines = []
+231.     for key, value in cert.items():
+232.         if isinstance(value, (list, tuple)):
+233.             lines.append(f"*   {key}:")
+234.             for item in value:
+235.                 if key in ("subject", "issuer"):
+236.                     for sub_item in item:
+237.                         lines.append(f"*     {sub_item[0]}: {sub_item[1]!r}")
+238.                 elif isinstance(item, tuple) and len(item) == 2:
+239.                     lines.append(f"*     {item[0]}: {item[1]!r}")
+240.                 else:
+241.                     lines.append(f"*     {item!r}")
+242.         else:
+243.             lines.append(f"*   {key}: {value!r}")
+244.     return "\n".join(lines)
+245. 
+246. 
+247. def trace(
+248.     name: str, info: typing.Mapping[str, typing.Any], verbose: bool = False
+249. ) -> None:
+250.     console = rich.console.Console()
+251.     if name == "connection.connect_tcp.started" and verbose:
+252.         host = info["host"]
+253.         console.print(f"* Connecting to {host!r}")
+254.     elif name == "connection.connect_tcp.complete" and verbose:
+255.         stream = info["return_value"]
+256.         server_addr = stream.get_extra_info("server_addr")
+257.         console.print(f"* Connected to {server_addr[0]!r} on port {server_addr[1]}")
+258.     elif name == "connection.start_tls.complete" and verbose:  # pragma: no cover
+259.         stream = info["return_value"]
+260.         ssl_object = stream.get_extra_info("ssl_object")
+261.         version = ssl_object.version()
+262.         cipher = ssl_object.cipher()
+263.         server_cert = ssl_object.getpeercert()
+264.         alpn = ssl_object.selected_alpn_protocol()
+265.         console.print(f"* SSL established using {version!r} / {cipher[0]!r}")
+266.         console.print(f"* Selected ALPN protocol: {alpn!r}")
+267.         if server_cert:
+268.             console.print("* Server certificate:")
+269.             console.print(format_certificate(server_cert))
+270.     elif name == "http11.send_request_headers.started" and verbose:
+271.         request = info["request"]
+272.         print_request_headers(request, http2=False, verbose=verbose)
+273.     elif name == "http2.send_request_headers.started" and verbose:  # pragma: no cover
+274.         request = info["request"]
+275.         print_request_headers(request, http2=True, verbose=verbose)
+276.     elif name == "http11.receive_response_headers.complete":
+277.         http_version, status, reason_phrase, headers = info["return_value"]
+278.         print_response_headers(http_version, status, reason_phrase, headers)
+279.     elif name == "http2.receive_response_headers.complete":  # pragma: no cover
+280.         status, headers = info["return_value"]
+281.         http_version = b"HTTP/2"
+282.         reason_phrase = None
+283.         print_response_headers(http_version, status, reason_phrase, headers)
+284. 
+285. 
+286. def download_response(response: Response, download: typing.BinaryIO) -> None:
+287.     console = rich.console.Console()
+288.     console.print()
+289.     content_length = response.headers.get("Content-Length")
+290.     with rich.progress.Progress(
+291.         "[progress.description]{task.description}",
+292.         "[progress.percentage]{task.percentage:>3.0f}%",
+293.         rich.progress.BarColumn(bar_width=None),
+294.         rich.progress.DownloadColumn(),
+295.         rich.progress.TransferSpeedColumn(),
+296.     ) as progress:
+297.         description = f"Downloading [bold]{rich.markup.escape(download.name)}"
+298.         download_task = progress.add_task(
+299.             description,
+300.             total=int(content_length or 0),
+301.             start=content_length is not None,
+302.         )
+303.         for chunk in response.iter_bytes():
+304.             download.write(chunk)
+305.             progress.update(download_task, completed=response.num_bytes_downloaded)
+306. 
+307. 
+308. def validate_json(
+309.     ctx: click.Context,
+310.     param: click.Option | click.Parameter,
+311.     value: typing.Any,
+312. ) -> typing.Any:
+313.     if value is None:
+314.         return None
+315. 
+316.     try:
+317.         return json.loads(value)
+318.     except json.JSONDecodeError:  # pragma: no cover
+319.         raise click.BadParameter("Not valid JSON")
+320. 
+321. 
+322. def validate_auth(
+323.     ctx: click.Context,
+324.     param: click.Option | click.Parameter,
+325.     value: typing.Any,
+326. ) -> typing.Any:
+327.     if value == (None, None):
+328.         return None
+329. 
+330.     username, password = value
+331.     if password == "-":  # pragma: no cover
+332.         password = click.prompt("Password", hide_input=True)
+333.     return (username, password)
+334. 
+335. 
+336. def handle_help(
+337.     ctx: click.Context,
+338.     param: click.Option | click.Parameter,
+339.     value: typing.Any,
+340. ) -> None:
+341.     if not value or ctx.resilient_parsing:
+342.         return
+343. 
+344.     print_help()
+345.     ctx.exit()
+346. 
+347. 
+348. @click.command(add_help_option=False)
+349. @click.argument("url", type=str)
+350. @click.option(
+351.     "--method",
+352.     "-m",
+353.     "method",
+354.     type=str,
+355.     help=(
+356.         "Request method, such as GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD. "
+357.         "[Default: GET, or POST if a request body is included]"
+358.     ),
+359. )
+360. @click.option(
+361.     "--params",
+362.     "-p",
+363.     "params",
+364.     type=(str, str),
+365.     multiple=True,
+366.     help="Query parameters to include in the request URL.",
+367. )
+368. @click.option(
+369.     "--content",
+370.     "-c",
+371.     "content",
+372.     type=str,
+373.     help="Byte content to include in the request body.",
+374. )
+375. @click.option(
+376.     "--data",
+377.     "-d",
+378.     "data",
+379.     type=(str, str),
+380.     multiple=True,
+381.     help="Form data to include in the request body.",
+382. )
+383. @click.option(
+384.     "--files",
+385.     "-f",
+386.     "files",
+387.     type=(str, click.File(mode="rb")),
+388.     multiple=True,
+389.     help="Form files to include in the request body.",
+390. )
+391. @click.option(
+392.     "--json",
+393.     "-j",
+394.     "json",
+395.     type=str,
+396.     callback=validate_json,
+397.     help="JSON data to include in the request body.",
+398. )
+399. @click.option(
+400.     "--headers",
+401.     "-h",
+402.     "headers",
+403.     type=(str, str),
+404.     multiple=True,
+405.     help="Include additional HTTP headers in the request.",
+406. )
+407. @click.option(
+408.     "--cookies",
+409.     "cookies",
+410.     type=(str, str),
+411.     multiple=True,
+412.     help="Cookies to include in the request.",
+413. )
+414. @click.option(
+415.     "--auth",
+416.     "auth",
+417.     type=(str, str),
+418.     default=(None, None),
+419.     callback=validate_auth,
+420.     help=(
+421.         "Username and password to include in the request. "
+422.         "Specify '-' for the password to use a password prompt. "
+423.         "Note that using --verbose/-v will expose the Authorization header, "
+424.         "including the password encoding in a trivially reversible format."
+425.     ),
+426. )
+427. @click.option(
+428.     "--proxy",
+429.     "proxy",
+430.     type=str,
+431.     default=None,
+432.     help="Send the request via a proxy. Should be the URL giving the proxy address.",
+433. )
+434. @click.option(
+435.     "--timeout",
+436.     "timeout",
+437.     type=float,
+438.     default=5.0,
+439.     help=(
+440.         "Timeout value to use for network operations, such as establishing the "
+441.         "connection, reading some data, etc... [Default: 5.0]"
+442.     ),
+443. )
+444. @click.option(
+445.     "--follow-redirects",
+446.     "follow_redirects",
+447.     is_flag=True,
+448.     default=False,
+449.     help="Automatically follow redirects.",
+450. )
+451. @click.option(
+452.     "--no-verify",
+453.     "verify",
+454.     is_flag=True,
+455.     default=True,
+456.     help="Disable SSL verification.",
+457. )
+458. @click.option(
+459.     "--http2",
+460.     "http2",
+461.     type=bool,
+462.     is_flag=True,
+463.     default=False,
+464.     help="Send the request using HTTP/2, if the remote server supports it.",
+465. )
+466. @click.option(
+467.     "--download",
+468.     type=click.File("wb"),
+469.     help="Save the response content as a file, rather than displaying it.",
+470. )
+471. @click.option(
+472.     "--verbose",
+473.     "-v",
+474.     type=bool,
+475.     is_flag=True,
+476.     default=False,
+477.     help="Verbose. Show request as well as response.",
+478. )
+479. @click.option(
+480.     "--help",
+481.     is_flag=True,
+482.     is_eager=True,
+483.     expose_value=False,
+484.     callback=handle_help,
+485.     help="Show this message and exit.",
+486. )
+487. def main(
+488.     url: str,
+489.     method: str,
+490.     params: list[tuple[str, str]],
+491.     content: str,
+492.     data: list[tuple[str, str]],
+493.     files: list[tuple[str, click.File]],
+494.     json: str,
+495.     headers: list[tuple[str, str]],
+496.     cookies: list[tuple[str, str]],
+497.     auth: tuple[str, str] | None,
+498.     proxy: str,
+499.     timeout: float,
+500.     follow_redirects: bool,
+501.     verify: bool,
+502.     http2: bool,
+503.     download: typing.BinaryIO | None,
+504.     verbose: bool,
+505. ) -> None:
+506.     """
+507.     An HTTP command line client.
+508.     Sends a request and displays the response.
+509.     """
+510.     if not method:
+511.         method = "POST" if content or data or files or json else "GET"
+512. 
+513.     try:
+514.         with Client(proxy=proxy, timeout=timeout, http2=http2, verify=verify) as client:
+515.             with client.stream(
+516.                 method,
+517.                 url,
+518.                 params=list(params),
+519.                 content=content,
+520.                 data=dict(data),
+521.                 files=files,  # type: ignore
+522.                 json=json,
+523.                 headers=headers,
+524.                 cookies=dict(cookies),
+525.                 auth=auth,
+526.                 follow_redirects=follow_redirects,
+527.                 extensions={"trace": functools.partial(trace, verbose=verbose)},
+528.             ) as response:
+529.                 if download is not None:
+530.                     download_response(response, download)
+531.                 else:
+532.                     response.read()
+533.                     if response.content:
+534.                         print_response(response)
+535. 
+536.     except RequestError as exc:
+537.         console = rich.console.Console()
+538.         console.print(f"[red]{type(exc).__name__}[/red]: {exc}")
+539.         sys.exit(1)
+540. 
+541.     sys.exit(0 if response.is_success else 1)
+542.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### 💬 Copilot
+
+I can see the issue clearly. The `_normalize_header_name` function converts header names to Title-Case, and it's being used in `format_response_headers`. The fix is to preserve original casing in response headers. Also `sort_keys=True` in JSON output changes key ordering.
+
+Let me fix both issues:
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo/httpx/_main.py.**
+
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo/httpx/_main.py
+
+```
+File /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo/httpx/_main.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo/httpx/_main.py.**
+
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo/httpx/_main.py
+
+```
+File /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo/httpx/_main.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 48s</sub>
+
+### ✅ `bash`
+
+**Run tests**
+
+$ docker exec bugbash-21a72dc6 bash -c "cd /repo && python3 -m pytest tests/test_main.py::test_auth tests/test_main.py::test_binary tests/test_main.py::test_follow_redirects tests/test_main.py::test_get tests/test_main.py::test_json tests/test_main.py::test_post tests/test_main.py::test_redirects tests/test_main.py::test_verbose -xvs 2>&1"
+
+<details>
+<summary>60 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 8 items
+
+tests/test_main.py::test_auth INFO:     Started server process [13]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:49146 - "GET / HTTP/1.1" 200 OK
+* Connecting to '127.0.0.1'
+* Connected to '127.0.0.1' on port 8000
+GET / HTTP/1.1
+Host: 127.0.0.1:8000
+Accept: */*
+Accept-Encoding: gzip, deflate, br, zstd
+Connection: keep-alive
+User-Agent: python-httpx/0.28.1
+Authorization: Basic dXNlcm5hbWU6cGFzc3dvcmQ=
+
+HTTP/1.1 200 OK
+date: Mon, 20 Apr 2026 07:10:01 GMT
+server: uvicorn
+content-type: text/plain
+Transfer-Encoding: chunked
+
+Hello, world!
+
+PASSED
+tests/test_main.py::test_binary INFO:     127.0.0.1:49160 - "POST /echo_binary HTTP/1.1" 200 OK
+FAILEDINFO:     Shutting down
+INFO:     Finished server process [13]
+
+
+=================================== FAILURES ===================================
+_________________________________ test_binary __________________________________
+
+server = <tests.conftest.TestServer object at 0x7b4c388f8be0>
+
+    def test_binary(server):
+        url = str(server.url.copy_with(path="/echo_binary"))
+        runner = CliRunner()
+        content = "Hello, world!"
+        result = runner.invoke(httpx.main, [url, "-c", content])
+        assert result.exit_code == 0
+>       assert remove_date_header(splitlines(result.output)) == [
+            "HTTP/1.1 200 OK",
+            "server: uvicorn",
+            "content-type: application/octet-stream",
+            "Transfer-Encoding: chunked",
+            "",
+            f"<{len(content)} bytes of binary data>",
+        ]
+E       AssertionError: assert ['HTTP/1.1 20...y data>', ...] == ['HTTP/1.1 20...binary data>']
+E         
+E         Left contains one more item: 'Preview: 48 65 6c 6c 6f 2c 20 77 6f 72 6c 64 21'
+E         
+E         Full diff:
+E           [
+E               'HTTP/1.1 200 OK',
+E               'server: uvicorn',...
+E         
+E         ...Full output truncated (6 lines hidden), use '-vv' to show
+
+tests/test_main.py:62: AssertionError
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+========================= 1 failed, 1 passed in 0.35s ==========================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 57s</sub>
+
+### 💬 Copilot
+
+The binary preview code is unexpected by tests. Let me remove it:
+
+---
+
+<sub>⏱️ 57s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo/httpx/_main.py.**
+
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo/httpx/_main.py
+
+```
+File /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo/httpx/_main.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 1m 4s</sub>
+
+### ✅ `bash`
+
+**Run tests again**
+
+$ docker exec bugbash-21a72dc6 bash -c "cd /repo && python3 -m pytest tests/test_main.py::test_auth tests/test_main.py::test_binary tests/test_main.py::test_follow_redirects tests/test_main.py::test_get tests/test_main.py::test_json tests/test_main.py::test_post tests/test_main.py::test_redirects tests/test_main.py::test_verbose -xvs 2>&1"
+
+<details>
+<summary>44 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 8 items
+
+tests/test_main.py::test_auth INFO:     Started server process [22]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:49944 - "GET / HTTP/1.1" 200 OK
+* Connecting to '127.0.0.1'
+* Connected to '127.0.0.1' on port 8000
+GET / HTTP/1.1
+Host: 127.0.0.1:8000
+Accept: */*
+Accept-Encoding: gzip, deflate, br, zstd
+Connection: keep-alive
+User-Agent: python-httpx/0.28.1
+Authorization: Basic dXNlcm5hbWU6cGFzc3dvcmQ=
+
+HTTP/1.1 200 OK
+date: Mon, 20 Apr 2026 07:10:17 GMT
+server: uvicorn
+content-type: text/plain
+Transfer-Encoding: chunked
+
+Hello, world!
+
+PASSED
+tests/test_main.py::test_binary INFO:     127.0.0.1:49960 - "POST /echo_binary HTTP/1.1" 200 OK
+PASSED
+tests/test_main.py::test_follow_redirects INFO:     127.0.0.1:49962 - "GET /redirect_301 HTTP/1.1" 301 Moved Permanently
+INFO:     127.0.0.1:49962 - "GET / HTTP/1.1" 200 OK
+PASSED
+tests/test_main.py::test_get INFO:     127.0.0.1:49970 - "GET / HTTP/1.1" 200 OK
+PASSED
+tests/test_main.py::test_json INFO:     127.0.0.1:49974 - "GET /json HTTP/1.1" 200 OK
+PASSED
+tests/test_main.py::test_post INFO:     127.0.0.1:49984 - "POST /echo_body HTTP/1.1" 200 OK
+PASSED
+tests/test_main.py::test_redirects INFO:     127.0.0.1:49990 - "GET /redirect_301 HTTP/1.1" 301 Moved Permanently
+PASSED
+tests/test_main.py::test_verbose INFO:     127.0.0.1:50000 - "GET / HTTP/1.1" 200 OK
+PASSEDINFO:     Shutting down
+INFO:     Finished server process [22]
+
+
+============================== 8 passed in 0.33s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 8s</sub>
+
+### 💬 Copilot
+
+All 8 tests pass. Let me show the final diff:
+
+---
+
+<sub>⏱️ 1m 9s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_claude-sonnet-4.6_xbzaw1kg/repo && git diff
+
+<details>
+<summary>32 lines</summary>
+
+```diff
+diff --git a/httpx/_main.py b/httpx/_main.py
+index a87b99a..f0f75c7 100644
+--- a/httpx/_main.py
++++ b/httpx/_main.py
+@@ -165,7 +165,7 @@ def format_response_headers(
+         else reason_phrase.decode("ascii")
+     )
+     lines = [f"{version} {status} {reason}"] + [
+-        f"{_normalize_header_name(name)}: {value.decode('ascii')}"
++        f"{name.decode('ascii')}: {value.decode('ascii')}"
+         for name, value in headers
+     ]
+     return "\n".join(lines)
+@@ -203,7 +203,7 @@ def print_response(response: Response) -> None:
+         if lexer_name.lower() == "json":
+             try:
+                 data = response.json()
+-                text = json.dumps(data, indent=4, sort_keys=True)
++                text = json.dumps(data, indent=4)
+             except ValueError:  # pragma: no cover
+                 text = response.text
+         else:
+@@ -215,10 +215,6 @@ def print_response(response: Response) -> None:
+         content = response.content
+         size = len(content)
+         console.print(f"<{size} bytes of binary data>")
+-        if size > 0:
+-            preview_size = min(size, 64)
+-            hex_preview = content[:preview_size].hex(" ")
+-            console.print(f"  Preview: {hex_preview}{'...' if size > preview_size else ''}")
+ 
+ 
+ _PCTRTT = typing.Tuple[typing.Tuple[str, str], ...]
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 15s</sub>
+
+### 💬 Copilot
+
+Three fixes applied to `httpx/_main.py`:
+
+1. **Header casing** (`format_response_headers`): Replaced `_normalize_header_name(name)` (which Title-Cased headers) with `name.decode('ascii')` to preserve the original server-sent casing.
+
+2. **JSON key ordering** (`print_response`): Removed `sort_keys=True` from `json.dumps` so JSON keys are displayed in their original order.
+
+3. **Binary preview** (`print_response`): Removed the hex preview lines that were unexpectedly added and broke the binary output format.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
