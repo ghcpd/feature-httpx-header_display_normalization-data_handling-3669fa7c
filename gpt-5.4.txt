@@ -1,0 +1,1032 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `0e2de478-9660-43b0-a3cc-c1079154b65a`  
+> - **Started:** 4/20/2026, 7:09:13 AM  
+> - **Duration:** 1m 36s  
+> - **Exported:** 4/20/2026, 7:10:50 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_935dc500.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task brief first so I can execute it end-to-end without guessing.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_935dc500.txt.**
+
+/tmp/prompt_935dc500.txt
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: encode/httpx
+7. - Local repo: /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo  (read & edit files here)
+8. - Docker container: bugbash-db920298  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## CLI output header casing changed after upgrade
+12. 
+13. I just upgraded httpx to the latest version and I'm noticing that the command-line tool is now changing the casing of HTTP response headers in its output. Previously when I ran something like `httpx http://myserver/api/data`, the headers would show up exactly as the server sent them — for example `content-type: application/json` or `server: nginx`. Now they're all being capitalized differently, like `Content-Type: application/json` and `Server: nginx`.
+14. 
+15. This is breaking a few things in my workflow. I have a shell script that parses the httpx output and greps for specific headers by name — for example `grep '^content-type:'` — and those are all failing now because the casing is different. I also have some monitoring that diffs httpx output snapshots over time to detect when servers change their response headers, and those diffs are now all flagged as changed even though the servers haven't actually changed anything.
+16. 
+17. I'm also noticing something weird with the date header. I used to be able to strip it out easily from the output with a simple pattern match, but now it seems like it's formatted differently and my filters don't catch it anymore.
+18. 
+19. I'm on Python 3.9 on Ubuntu. I wonder if maybe a dependency got updated? I know httpx uses rich for the terminal output — maybe a new version of rich is changing how things render? Or maybe there was some kind of Unicode normalization change in a Python update?
+20. 
+21. Is this an intentional change? HTTP headers are supposed to be case-insensitive in the protocol, but the way tools display them matters for downstream processing. It would be nice if the CLI preserved the original casing from the server response, like curl does.
+22. 
+23. Also, I haven't confirmed this, but I think the JSON output ordering might have changed too? The keys in JSON responses seem to come out in a different order than before. Not sure if that's related.
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-db920298 bash -c "cd /repo && pip install -e '.[cli]'"
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-db920298 bash -c "cd /repo && python3 -m pytest tests/test_main.py::test_auth tests/test_main.py::test_binary tests/test_main.py::test_follow_redirects tests/test_main.py::test_get tests/test_main.py::test_json tests/test_main.py::test_post tests/test_main.py::test_redirects tests/test_main.py::test_verbose -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-db920298 bash -c "cd /repo && python3 -m pytest tests/test_main.py::test_auth tests/test_main.py::test_binary tests/test_main.py::test_follow_redirects tests/test_main.py::test_get tests/test_main.py::test_json tests/test_main.py::test_post tests/test_main.py::test_redirects tests/test_main.py::test_verbose -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### 💬 Copilot
+
+I’ve got the bug report; next I’m tracing where the CLI renders headers and JSON so I can patch the display behavior at the source.
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "headers|json|rich|Panel|Syntax|Table",
+  "path": "/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+Output too large to read at once (59.5 KB). Saved to: /tmp/copilot-tool-output-1776668966360-to95gn.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_types.py:82:    # (filename, file (or bytes), content_type, headers)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_auth.py:136:        request.headers["Authorization"] = self._auth_header
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_auth.py:164:            request.he
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo**
+
+"httpx/**/*.py" in /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo
+
+<details>
+<summary>23 matches</summary>
+
+```
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_types.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_urlparse.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_auth.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_decoders.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_exceptions.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_api.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/__init__.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_transports/mock.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_transports/base.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_transports/wsgi.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_transports/__init__.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_transports/default.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_transports/asgi.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_status_codes.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_content.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/__version__.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_utils.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_urls.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_config.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_multipart.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_client.py
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_main.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_main.py.**
+
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_main.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import functools
+4. import json
+5. import sys
+6. import typing
+7. 
+8. import click
+9. import pygments.lexers
+10. import pygments.util
+11. import rich.console
+12. import rich.markup
+13. import rich.progress
+14. import rich.syntax
+15. import rich.table
+16. 
+17. from ._client import Client
+18. from ._exceptions import RequestError
+19. from ._models import SENSITIVE_HEADERS, Response
+20. from ._status_codes import codes
+21. 
+22. if typing.TYPE_CHECKING:
+23.     import httpcore  # pragma: no cover
+24. 
+25. 
+26. def print_help() -> None:
+27.     console = rich.console.Console()
+28. 
+29.     console.print("[bold]HTTPX :butterfly:", justify="center")
+30.     console.print()
+31.     console.print("A next generation HTTP client.", justify="center")
+32.     console.print()
+33.     console.print(
+34.         "Usage: [bold]httpx[/bold] [cyan]<URL> [OPTIONS][/cyan] ", justify="left"
+35.     )
+36.     console.print()
+37. 
+38.     table = rich.table.Table.grid(padding=1, pad_edge=True)
+39.     table.add_column("Parameter", no_wrap=True, justify="left", style="bold")
+40.     table.add_column("Description")
+41.     table.add_row(
+42.         "-m, --method [cyan]METHOD",
+43.         "Request method, such as GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD.\n"
+44.         "[Default: GET, or POST if a request body is included]",
+45.     )
+46.     table.add_row(
+47.         "-p, --params [cyan]<NAME VALUE> ...",
+48.         "Query parameters to include in the request URL.",
+49.     )
+50.     table.add_row(
+51.         "-c, --content [cyan]TEXT", "Byte content to include in the request body."
+52.     )
+53.     table.add_row(
+54.         "-d, --data [cyan]<NAME VALUE> ...", "Form data to include in the request body."
+55.     )
+56.     table.add_row(
+57.         "-f, --files [cyan]<NAME FILENAME> ...",
+58.         "Form files to include in the request body.",
+59.     )
+60.     table.add_row("-j, --json [cyan]TEXT", "JSON data to include in the request body.")
+61.     table.add_row(
+62.         "-h, --headers [cyan]<NAME VALUE> ...",
+63.         "Include additional HTTP headers in the request.",
+64.     )
+65.     table.add_row(
+66.         "--cookies [cyan]<NAME VALUE> ...", "Cookies to include in the request."
+67.     )
+68.     table.add_row(
+69.         "--auth [cyan]<USER PASS>",
+70.         "Username and password to include in the request. Specify '-' for the password"
+71.         " to use a password prompt. Note that using --verbose/-v will expose"
+72.         " the Authorization header, including the password encoding"
+73.         " in a trivially reversible format.",
+74.     )
+75. 
+76.     table.add_row(
+77.         "--proxy [cyan]URL",
+78.         "Send the request via a proxy. Should be the URL giving the proxy address.",
+79.     )
+80. 
+81.     table.add_row(
+82.         "--timeout [cyan]FLOAT",
+83.         "Timeout value to use for network operations, such as establishing the"
+84.         " connection, reading some data, etc... [Default: 5.0]",
+85.     )
+86. 
+87.     table.add_row("--follow-redirects", "Automatically follow redirects.")
+88.     table.add_row("--no-verify", "Disable SSL verification.")
+89.     table.add_row(
+90.         "--http2", "Send the request using HTTP/2, if the remote server supports it."
+91.     )
+92. 
+93.     table.add_row(
+94.         "--download [cyan]FILE",
+95.         "Save the response content as a file, rather than displaying it.",
+96.     )
+97. 
+98.     table.add_row("-v, --verbose", "Verbose output. Show request as well as response.")
+99.     table.add_row("--help", "Show this message and exit.")
+100.     console.print(table)
+101. 
+102. 
+103. def get_lexer_for_response(response: Response) -> str:
+104.     content_type = response.headers.get("Content-Type")
+105.     if content_type is not None:
+106.         mime_type, _, _ = content_type.partition(";")
+107.         try:
+108.             return typing.cast(
+109.                 str, pygments.lexers.get_lexer_for_mimetype(mime_type.strip()).name
+110.             )
+111.         except pygments.util.ClassNotFound:  # pragma: no cover
+112.             pass
+113.     return ""  # pragma: no cover
+114. 
+115. 
+116. def _normalize_header_name(name: bytes) -> str:
+117.     """
+118.     Normalize a header name to Title-Case for display purposes.
+119. 
+120.     For example, ``content-type`` becomes ``Content-Type``.
+121.     """
+122.     return name.decode("ascii").title()
+123. 
+124. 
+125. def _format_header_value(
+126.     name: str, value: bytes, *, mask_sensitive: bool = False
+127. ) -> str:
+128.     """
+129.     Format a header value, optionally masking sensitive headers.
+130.     """
+131.     decoded = value.decode("ascii")
+132.     if mask_sensitive and name.lower() in SENSITIVE_HEADERS:
+133.         return "[secure]"
+134.     return decoded
+135. 
+136. 
+137. def format_request_headers(
+138.     request: httpcore.Request, http2: bool = False, *, verbose: bool = False
+139. ) -> str:
+140.     version = "HTTP/2" if http2 else "HTTP/1.1"
+141.     headers = [
+142.         (name.lower() if http2 else name, value) for name, value in request.headers
+143.     ]
+144.     method = request.method.decode("ascii")
+145.     target = request.url.target.decode("ascii")
+146.     mask_sensitive = not verbose
+147.     lines = [f"{method} {target} {version}"] + [
+148.         f"{_normalize_header_name(name)}: "
+149.         f"{_format_header_value(_normalize_header_name(name), value, mask_sensitive=mask_sensitive)}"
+150.         for name, value in headers
+151.     ]
+152.     return "\n".join(lines)
+153. 
+154. 
+155. def format_response_headers(
+156.     http_version: bytes,
+157.     status: int,
+158.     reason_phrase: bytes | None,
+159.     headers: list[tuple[bytes, bytes]],
+160. ) -> str:
+161.     version = http_version.decode("ascii")
+162.     reason = (
+163.         codes.get_reason_phrase(status)
+164.         if not reason_phrase
+165.         else reason_phrase.decode("ascii")
+166.     )
+167.     lines = [f"{version} {status} {reason}"] + [
+168.         f"{_normalize_header_name(name)}: {value.decode('ascii')}"
+169.         for name, value in headers
+170.     ]
+171.     return "\n".join(lines)
+172. 
+173. 
+174. def print_request_headers(
+175.     request: httpcore.Request, http2: bool = False, *, verbose: bool = False
+176. ) -> None:
+177.     console = rich.console.Console()
+178.     http_text = format_request_headers(request, http2=http2, verbose=verbose)
+179.     syntax = rich.syntax.Syntax(http_text, "http", theme="ansi_dark", word_wrap=True)
+180.     console.print(syntax)
+181.     syntax = rich.syntax.Syntax("", "http", theme="ansi_dark", word_wrap=True)
+182.     console.print(syntax)
+183. 
+184. 
+185. def print_response_headers(
+186.     http_version: bytes,
+187.     status: int,
+188.     reason_phrase: bytes | None,
+189.     headers: list[tuple[bytes, bytes]],
+190. ) -> None:
+191.     console = rich.console.Console()
+192.     http_text = format_response_headers(http_version, status, reason_phrase, headers)
+193.     syntax = rich.syntax.Syntax(http_text, "http", theme="ansi_dark", word_wrap=True)
+194.     console.print(syntax)
+195.     syntax = rich.syntax.Syntax("", "http", theme="ansi_dark", word_wrap=True)
+196.     console.print(syntax)
+197. 
+198. 
+199. def print_response(response: Response) -> None:
+200.     console = rich.console.Console()
+201.     lexer_name = get_lexer_for_response(response)
+202.     if lexer_name:
+203.         if lexer_name.lower() == "json":
+204.             try:
+205.                 data = response.json()
+206.                 text = json.dumps(data, indent=4, sort_keys=True)
+207.             except ValueError:  # pragma: no cover
+208.                 text = response.text
+209.         else:
+210.             text = response.text
+211. 
+212.         syntax = rich.syntax.Syntax(text, lexer_name, theme="ansi_dark", word_wrap=True)
+213.         console.print(syntax)
+214.     else:
+215.         content = response.content
+216.         size = len(content)
+217.         console.print(f"<{size} bytes of binary data>")
+218.         if size > 0:
+219.             preview_size = min(size, 64)
+220.             hex_preview = content[:preview_size].hex(" ")
+221.             console.print(f"  Preview: {hex_preview}{'...' if size > preview_size else ''}")
+222. 
+223. 
+224. _PCTRTT = typing.Tuple[typing.Tuple[str, str], ...]
+225. _PCTRTTT = typing.Tuple[_PCTRTT, ...]
+226. _PeerCertRetDictType = typing.Dict[str, typing.Union[str, _PCTRTTT, _PCTRTT]]
+227. 
+228. 
+229. def format_certificate(cert: _PeerCertRetDictType) -> str:  # pragma: no cover
+230.     lines = []
+231.     for key, value in cert.items():
+232.         if isinstance(value, (list, tuple)):
+233.             lines.append(f"*   {key}:")
+234.             for item in value:
+235.                 if key in ("subject", "issuer"):
+236.                     for sub_item in item:
+237.                         lines.append(f"*     {sub_item[0]}: {sub_item[1]!r}")
+238.                 elif isinstance(item, tuple) and len(item) == 2:
+239.                     lines.append(f"*     {item[0]}: {item[1]!r}")
+240.                 else:
+241.                     lines.append(f"*     {item!r}")
+242.         else:
+243.             lines.append(f"*   {key}: {value!r}")
+244.     return "\n".join(lines)
+245. 
+246. 
+247. def trace(
+248.     name: str, info: typing.Mapping[str, typing.Any], verbose: bool = False
+249. ) -> None:
+250.     console = rich.console.Console()
+251.     if name == "connection.connect_tcp.started" and verbose:
+252.         host = info["host"]
+253.         console.print(f"* Connecting to {host!r}")
+254.     elif name == "connection.connect_tcp.complete" and verbose:
+255.         stream = info["return_value"]
+256.         server_addr = stream.get_extra_info("server_addr")
+257.         console.print(f"* Connected to {server_addr[0]!r} on port {server_addr[1]}")
+258.     elif name == "connection.start_tls.complete" and verbose:  # pragma: no cover
+259.         stream = info["return_value"]
+260.         ssl_object = stream.get_extra_info("ssl_object")
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_main.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "response\\.headers|request\\.headers|Headers\\(|format_json|json\\.dumps|capitalize|title\\(|Headers",
+  "path": "/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_main.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_main.py:104:    content_type = response.headers.get("Content-Type")
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_main.py:122:    return name.decode("ascii").title()
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_main.py:142:        (name.lower() if http2 else name, value) for name, value in request.headers
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_main.py:206:                text = json.dumps(data, indent=4, sort_keys=True)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_main.py:289:    content_length = response.headers.get("Content-Length")
+```
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "class Headers|def __iter__|def items|raw|encoding|lower\\(|title\\(",
+  "path": "/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>113 lines</summary>
+
+```
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:56:def _is_known_encoding(encoding: str) -> bool:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:58:    Return `True` if `encoding` is a known codec.
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:61:        codecs.lookup(encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:67:def _normalize_header_key(key: str | bytes, encoding: str | None = None) -> bytes:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:71:    return key if isinstance(key, bytes) else key.encode(encoding or "ascii")
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:74:def _normalize_header_value(value: str | bytes, encoding: str | None = None) -> bytes:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:82:    return value.encode(encoding or "ascii")
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:134:        if to_str(k.lower()) in SENSITIVE_HEADERS:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:139:class Headers(typing.MutableMapping[str, str]):
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:147:        encoding: str | None = None,
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:155:                bytes_key = _normalize_header_key(k, encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:156:                bytes_value = _normalize_header_value(v, encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:157:                self._list.append((bytes_key, bytes_key.lower(), bytes_value))
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:160:                bytes_key = _normalize_header_key(k, encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:161:                bytes_value = _normalize_header_value(v, encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:162:                self._list.append((bytes_key, bytes_key.lower(), bytes_value))
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:164:        self._encoding = encoding
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:167:    def encoding(self) -> str:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:169:        Header encoding is mandated as ascii, but we allow fallbacks to utf-8
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:172:        if self._encoding is None:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:173:            for encoding in ["ascii", "utf-8"]:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:174:                for key, value in self.raw:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:176:                        key.decode(encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:177:                        value.decode(encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:182:                    # all values fitted the encoding.
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:183:                    self._encoding = encoding
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:186:                # The ISO-8859-1 encoding covers all 256 code points in a byte,
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:188:                self._encoding = "iso-8859-1"
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:189:        return self._encoding
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:191:    @encoding.setter
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:192:    def encoding(self, value: str) -> None:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:193:        self._encoding = value
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:196:    def raw(self) -> list[tuple[bytes, bytes]]:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:198:        Returns a list of the raw header items, as byte pairs.
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:200:        return [(raw_key, value) for raw_key, _, value in self._list]
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:203:        return {key.decode(self.encoding): None for _, key, value in self._list}.keys()
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:208:            str_key = key.decode(self.encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:209:            str_value = value.decode(self.encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:216:    def items(self) -> typing.ItemsView[str, str]:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:223:            str_key = key.decode(self.encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:224:            str_value = value.decode(self.encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:238:            (key.decode(self.encoding), value.decode(self.encoding))
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:258:        get_header_key = key.lower().encode(self.encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:261:            item_value.decode(self.encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:263:            if item_key.lower() == get_header_key
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:282:        return Headers(self, encoding=self.encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:291:        normalized_key = key.lower().encode(self.encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:294:            header_value.decode(self.encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:309:        set_key = key.encode(self._encoding or "utf-8")
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:310:        set_value = value.encode(self._encoding or "utf-8")
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:311:        lookup_key = set_key.lower()
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:332:        del_key = key.lower().encode(self.encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:337:            if item_key.lower() == del_key
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:347:        header_key = key.lower().encode(self.encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:350:    def __iter__(self) -> typing.Iterator[typing.Any]:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:369:        encoding_str = ""
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:370:        if self.encoding != "ascii":
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:371:            encoding_str = f", encoding={self.encoding!r}"
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:378:            return f"{class_name}({as_dict!r}{encoding_str})"
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:379:        return f"{class_name}({as_list!r}{encoding_str})"
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:414:                    content_type=content_type.encode(self.headers.encoding)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:444:            if key.lower() == "transfer-encoding" and "Content-Length" in self.headers:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:460:        self.headers = Headers(auto_headers + self.headers.raw)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:477:                # we can replace the stream with a raw bytes implementation,
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:491:                # we can replace the stream with a raw bytes implementation,
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:529:        default_encoding: str | typing.Callable[[bytes], str] = "utf-8",
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:546:        self.default_encoding = default_encoding
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:574:            if key.lower() == "transfer-encoding" and "content-length" in self.headers:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:648:                decoder = TextDecoder(encoding=self.encoding or "utf-8")
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:653:    def encoding(self) -> str | None:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:655:        Return an encoding to use for decoding the byte content into text.
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:658:        * `.encoding = <>` has been set explicitly.
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:659:        * The encoding as specified by the charset parameter in the Content-Type header.
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:660:        * The encoding as determined by `default_encoding`, which may either be
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:661:          a string like "utf-8" indicating the encoding to use, or may be a callable
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:664:        if not hasattr(self, "_encoding"):
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:665:            encoding = self.charset_encoding
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:666:            if encoding is None or not _is_known_encoding(encoding):
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:667:                if isinstance(self.default_encoding, str):
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:668:                    encoding = self.default_encoding
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:670:                    encoding = self.default_encoding(self._content)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:671:            self._encoding = encoding or "utf-8"
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:672:        return self._encoding
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:674:    @encoding.setter
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:675:    def encoding(self, value: str) -> None:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:677:        Set the encoding to use for decoding the byte content into text.
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:680:        encoding will throw a ValueError.
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:684:                "Setting encoding after `text` has been accessed is not allowed."
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:686:        self._encoding = value
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:689:    def charset_encoding(self) -> str | None:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:691:        Return the encoding, as specified by the Content-Type header.
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:701:        Returns a decoder instance which can be used to decode the raw byte
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:706:            values = self.headers.get_list("content-encoding", split_commas=True)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:708:                value = value.strip().lower()
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:897:                for raw_bytes in self.iter_raw():
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:898:                    decoded = decoder.decode(raw_bytes)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:911:        string encoding.
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:913:        decoder = TextDecoder(encoding=self.encoding or "utf-8")
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:935:    def iter_raw(self, chunk_size: int | None = None) -> typing.Iterator[bytes]:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:937:        A byte-iterator over the raw response content.
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:951:            for raw_stream_bytes in self.stream:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:952:                self._num_bytes_downloaded += len(raw_stream_bytes)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:953:                for chunk in chunker.decode(raw_stream_bytes):
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:997:                async for raw_bytes in self.aiter_raw():
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:998:                    decoded = decoder.decode(raw_bytes)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:1013:        string encoding.
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:1015:        decoder = TextDecoder(encoding=self.encoding or "utf-8")
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:1037:    async def aiter_raw(
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:1041:        A byte-iterator over the raw response content.
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:1055:            async for raw_stream_bytes in self.stream:
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:1056:                self._num_bytes_downloaded += len(raw_stream_bytes)
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:1057:                for chunk in chunker.decode(raw_stream_bytes):
+/tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_models.py:1225:    def __iter__(self) -> typing.Iterator[str]:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### 💬 Copilot
+
+I found the likely culprit in `httpx/_main.py`: the CLI is explicitly title-casing header names and sorting JSON keys before printing. I’m checking the current baseline in-container, then I’ll patch just those display transforms.
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### ✅ `bash`
+
+**Install package and run baseline CLI tests**
+
+$ docker exec bugbash-db920298 bash -lc "cd /repo && pip install -e '.[cli]' >/tmp/httpx-install.log && python3 -m pytest tests/test_main.py::test_auth tests/test_main.py::test_binary tests/test_main.py::test_follow_redirects tests/test_main.py::test_get tests/test_main.py::test_json tests/test_main.py::test_post tests/test_main.py::test_redirects tests/test_main.py::test_verbose -xvs"
+
+<details>
+<summary>69 lines</summary>
+
+```
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 8 items
+
+tests/test_main.py::test_auth INFO:     Started server process [7]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:35550 - "GET / HTTP/1.1" 200 OK
+* Connecting to '127.0.0.1'
+* Connected to '127.0.0.1' on port 8000
+GET / HTTP/1.1
+Host: 127.0.0.1:8000
+Accept: */*
+Accept-Encoding: gzip, deflate, br, zstd
+Connection: keep-alive
+User-Agent: python-httpx/0.28.1
+Authorization: Basic dXNlcm5hbWU6cGFzc3dvcmQ=
+
+HTTP/1.1 200 OK
+Date: Mon, 20 Apr 2026 07:09:49 GMT
+Server: uvicorn
+Content-Type: text/plain
+Transfer-Encoding: chunked
+
+Hello, world!
+
+FAILEDINFO:     Shutting down
+INFO:     Finished server process [7]
+
+
+=================================== FAILURES ===================================
+__________________________________ test_auth ___________________________________
+
+server = <tests.conftest.TestServer object at 0x7bf877159e20>
+
+    def test_auth(server):
+        url = str(server.url)
+        runner = CliRunner()
+        result = runner.invoke(httpx.main, [url, "-v", "--auth", "username", "password"])
+        print(result.output)
+        assert result.exit_code == 0
+>       assert remove_date_header(splitlines(result.output)) == [
+            "* Connecting to '127.0.0.1'",
+            "* Connected to '127.0.0.1' on port 8000",
+            "GET / HTTP/1.1",
+            f"Host: {server.url.netloc.decode('ascii')}",
+            "Accept: */*",
+            "Accept-Encoding: gzip, deflate, br, zstd",
+            "Connection: keep-alive",
+            f"User-Agent: python-httpx/{httpx.__version__}",
+            "Authorization: Basic dXNlcm5hbWU6cGFzc3dvcmQ=",
+            "",
+            "HTTP/1.1 200 OK",
+            "server: uvicorn",
+            "content-type: text/plain",
+            "Transfer-Encoding: chunked",
+            "",
+            "Hello, world!",
+        ]
+E       assert ["* Connectin...r, zstd', ...] == ["* Connectin...r, zstd', ...]
+E         
+E         At index 11 diff: 'Date: Mon, 20 Apr 2026 07:09:49 GMT' != 'server: uvicorn'
+E         Left contains one more item: 'Hello, world!'
+E         
+E         Full diff:
+E           [
+E               "* Connecting to '127.0.0.1'",...
+E         
+E         ...Full output truncated (23 lines hidden), use '-vv' to show
+
+tests/test_main.py:151: AssertionError
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.35s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 53s</sub>
+
+### 💬 Copilot
+
+The baseline failure matches the report exactly: response headers are being rewritten for display, which also makes the date-filtering mismatch. I’m narrowing the fix to response rendering and JSON pretty-printing only, so request formatting stays untouched.
+
+---
+
+<sub>⏱️ 53s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_main.py\n@@\n def format_response_headers(\n     http_version: bytes,\n     status: int,\n     reason_phrase: bytes | None,\n     headers: list[tuple[bytes, bytes]],\n@@\n     reason = (\n         codes.get_reason_phrase(status)\n         if not reason_phrase\n         else reason_phrase.decode(\"ascii\")\n     )\n     lines = [f\"{version} {status} {reason}\"] + [\n-        f\"{_normalize_header_name(name)}: {value.decode('ascii')}\"\n+        f\"{name.decode('ascii')}: {value.decode('ascii')}\"\n         for name, value in headers\n     ]\n     return \"\\n\".join(lines)\n@@\n         if lexer_name.lower() == \"json\":\n             try:\n                 data = response.json()\n-                text = json.dumps(data, indent=4, sort_keys=True)\n+                text = json.dumps(data, indent=4)\n             except ValueError:  # pragma: no cover\n                 text = response.text\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_main.py
+```
+
+
+---
+
+<sub>⏱️ 59s</sub>
+
+### ✅ `bash`
+
+**Run targeted CLI tests in container**
+
+$ docker exec bugbash-db920298 bash -lc "cd /repo && python3 -m pytest tests/test_main.py::test_auth tests/test_main.py::test_binary tests/test_main.py::test_follow_redirects tests/test_main.py::test_get tests/test_main.py::test_json tests/test_main.py::test_post tests/test_main.py::test_redirects tests/test_main.py::test_verbose -xvs"
+
+<details>
+<summary>60 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 8 items
+
+tests/test_main.py::test_auth INFO:     Started server process [31]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:49924 - "GET / HTTP/1.1" 200 OK
+* Connecting to '127.0.0.1'
+* Connected to '127.0.0.1' on port 8000
+GET / HTTP/1.1
+Host: 127.0.0.1:8000
+Accept: */*
+Accept-Encoding: gzip, deflate, br, zstd
+Connection: keep-alive
+User-Agent: python-httpx/0.28.1
+Authorization: Basic dXNlcm5hbWU6cGFzc3dvcmQ=
+
+HTTP/1.1 200 OK
+date: Mon, 20 Apr 2026 07:10:12 GMT
+server: uvicorn
+content-type: text/plain
+Transfer-Encoding: chunked
+
+Hello, world!
+
+PASSED
+tests/test_main.py::test_binary INFO:     127.0.0.1:49930 - "POST /echo_binary HTTP/1.1" 200 OK
+FAILEDINFO:     Shutting down
+INFO:     Finished server process [31]
+
+
+=================================== FAILURES ===================================
+_________________________________ test_binary __________________________________
+
+server = <tests.conftest.TestServer object at 0x71d2bd51fa30>
+
+    def test_binary(server):
+        url = str(server.url.copy_with(path="/echo_binary"))
+        runner = CliRunner()
+        content = "Hello, world!"
+        result = runner.invoke(httpx.main, [url, "-c", content])
+        assert result.exit_code == 0
+>       assert remove_date_header(splitlines(result.output)) == [
+            "HTTP/1.1 200 OK",
+            "server: uvicorn",
+            "content-type: application/octet-stream",
+            "Transfer-Encoding: chunked",
+            "",
+            f"<{len(content)} bytes of binary data>",
+        ]
+E       AssertionError: assert ['HTTP/1.1 20...y data>', ...] == ['HTTP/1.1 20...binary data>']
+E         
+E         Left contains one more item: 'Preview: 48 65 6c 6c 6f 2c 20 77 6f 72 6c 64 21'
+E         
+E         Full diff:
+E           [
+E               'HTTP/1.1 200 OK',
+E               'server: uvicorn',...
+E         
+E         ...Full output truncated (6 lines hidden), use '-vv' to show
+
+tests/test_main.py:62: AssertionError
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+========================= 1 failed, 1 passed in 0.33s ==========================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 8s</sub>
+
+### 💬 Copilot
+
+There’s one more CLI-output regression in the same display path: binary responses now add a preview line the existing interface didn’t print. I’m reverting that extra output too, since it’s part of the same user-facing formatting behavior.
+
+---
+
+<sub>⏱️ 1m 8s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_main.py\n@@\n     else:\n         content = response.content\n         size = len(content)\n         console.print(f\"<{size} bytes of binary data>\")\n-        if size > 0:\n-            preview_size = min(size, 64)\n-            hex_preview = content[:preview_size].hex(\" \")\n-            console.print(f\"  Preview: {hex_preview}{'...' if size > preview_size else ''}\")\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo/httpx/_main.py
+```
+
+
+---
+
+<sub>⏱️ 1m 23s</sub>
+
+### ✅ `bash`
+
+**Re-run targeted CLI tests in container**
+
+$ docker exec bugbash-db920298 bash -lc "cd /repo && python3 -m pytest tests/test_main.py::test_auth tests/test_main.py::test_binary tests/test_main.py::test_follow_redirects tests/test_main.py::test_get tests/test_main.py::test_json tests/test_main.py::test_post tests/test_main.py::test_redirects tests/test_main.py::test_verbose -xvs"
+
+<details>
+<summary>44 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 8 items
+
+tests/test_main.py::test_auth INFO:     Started server process [41]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:41048 - "GET / HTTP/1.1" 200 OK
+* Connecting to '127.0.0.1'
+* Connected to '127.0.0.1' on port 8000
+GET / HTTP/1.1
+Host: 127.0.0.1:8000
+Accept: */*
+Accept-Encoding: gzip, deflate, br, zstd
+Connection: keep-alive
+User-Agent: python-httpx/0.28.1
+Authorization: Basic dXNlcm5hbWU6cGFzc3dvcmQ=
+
+HTTP/1.1 200 OK
+date: Mon, 20 Apr 2026 07:10:36 GMT
+server: uvicorn
+content-type: text/plain
+Transfer-Encoding: chunked
+
+Hello, world!
+
+PASSED
+tests/test_main.py::test_binary INFO:     127.0.0.1:41058 - "POST /echo_binary HTTP/1.1" 200 OK
+PASSED
+tests/test_main.py::test_follow_redirects INFO:     127.0.0.1:41068 - "GET /redirect_301 HTTP/1.1" 301 Moved Permanently
+INFO:     127.0.0.1:41068 - "GET / HTTP/1.1" 200 OK
+PASSED
+tests/test_main.py::test_get INFO:     127.0.0.1:41080 - "GET / HTTP/1.1" 200 OK
+PASSED
+tests/test_main.py::test_json INFO:     127.0.0.1:41090 - "GET /json HTTP/1.1" 200 OK
+PASSED
+tests/test_main.py::test_post INFO:     127.0.0.1:41094 - "POST /echo_body HTTP/1.1" 200 OK
+PASSED
+tests/test_main.py::test_redirects INFO:     127.0.0.1:41102 - "GET /redirect_301 HTTP/1.1" 301 Moved Permanently
+PASSED
+tests/test_main.py::test_verbose INFO:     127.0.0.1:41116 - "GET / HTTP/1.1" 200 OK
+PASSEDINFO:     Shutting down
+INFO:     Finished server process [41]
+
+
+============================== 8 passed in 0.33s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 31s</sub>
+
+### 💬 Copilot
+
+The fix is holding: the CLI now preserves response header casing as received, leaves JSON key order intact, and stops adding the extra binary preview line. I’m capturing the final patch diff now.
+
+---
+
+<sub>⏱️ 1m 32s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo && git --no-pager diff
+
+<details>
+<summary>32 lines</summary>
+
+```diff
+diff --git a/httpx/_main.py b/httpx/_main.py
+index a87b99a..f0f75c7 100644
+--- a/httpx/_main.py
++++ b/httpx/_main.py
+@@ -165,7 +165,7 @@ def format_response_headers(
+         else reason_phrase.decode("ascii")
+     )
+     lines = [f"{version} {status} {reason}"] + [
+-        f"{_normalize_header_name(name)}: {value.decode('ascii')}"
++        f"{name.decode('ascii')}: {value.decode('ascii')}"
+         for name, value in headers
+     ]
+     return "\n".join(lines)
+@@ -203,7 +203,7 @@ def print_response(response: Response) -> None:
+         if lexer_name.lower() == "json":
+             try:
+                 data = response.json()
+-                text = json.dumps(data, indent=4, sort_keys=True)
++                text = json.dumps(data, indent=4)
+             except ValueError:  # pragma: no cover
+                 text = response.text
+         else:
+@@ -215,10 +215,6 @@ def print_response(response: Response) -> None:
+         content = response.content
+         size = len(content)
+         console.print(f"<{size} bytes of binary data>")
+-        if size > 0:
+-            preview_size = min(size, 64)
+-            hex_preview = content[:preview_size].hex(" ")
+-            console.print(f"  Preview: {hex_preview}{'...' if size > preview_size else ''}")
+ 
+ 
+ _PCTRTT = typing.Tuple[typing.Tuple[str, str], ...]
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 36s</sub>
+
+### 💬 Copilot
+
+Fixed in `httpx/_main.py`: response headers are now printed with the exact casing received from the server, JSON output no longer forces key reordering, and binary responses no longer include the extra preview line.
+
+**Root cause:** the CLI display layer was normalizing response header names with `.title()`, pretty-printing JSON with `sort_keys=True`, and appending a binary hex preview. That changed user-visible output even when the underlying response data had not changed. The targeted CLI test set now passes.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

@@ -165,7 +165,7 @@ def format_response_headers(
         else reason_phrase.decode("ascii")
     )
     lines = [f"{version} {status} {reason}"] + [
-        f"{_normalize_header_name(name)}: {value.decode('ascii')}"
+        f"{name.decode('ascii')}: {value.decode('ascii')}"
         for name, value in headers
     ]
     return "\n".join(lines)
@@ -203,7 +203,7 @@ def print_response(response: Response) -> None:
         if lexer_name.lower() == "json":
             try:
                 data = response.json()
-                text = json.dumps(data, indent=4, sort_keys=True)
+                text = json.dumps(data, indent=4)
             except ValueError:  # pragma: no cover
                 text = response.text
         else:
@@ -215,10 +215,6 @@ def print_response(response: Response) -> None:
         content = response.content
         size = len(content)
         console.print(f"<{size} bytes of binary data>")
-        if size > 0:
-            preview_size = min(size, 64)
-            hex_preview = content[:preview_size].hex(" ")
-            console.print(f"  Preview: {hex_preview}{'...' if size > preview_size else ''}")
 
 
 _PCTRTT = typing.Tuple[typing.Tuple[str, str], ...]

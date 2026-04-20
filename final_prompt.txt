@@ -1,0 +1,50 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: encode/httpx
+- Local repo: /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo  (read & edit files here)
+- Docker container: bugbash-db920298  (test here, repo mounted at /repo)
+
+## Problem Statement
+## CLI output header casing changed after upgrade
+
+I just upgraded httpx to the latest version and I'm noticing that the command-line tool is now changing the casing of HTTP response headers in its output. Previously when I ran something like `httpx http://myserver/api/data`, the headers would show up exactly as the server sent them — for example `content-type: application/json` or `server: nginx`. Now they're all being capitalized differently, like `Content-Type: application/json` and `Server: nginx`.
+
+This is breaking a few things in my workflow. I have a shell script that parses the httpx output and greps for specific headers by name — for example `grep '^content-type:'` — and those are all failing now because the casing is different. I also have some monitoring that diffs httpx output snapshots over time to detect when servers change their response headers, and those diffs are now all flagged as changed even though the servers haven't actually changed anything.
+
+I'm also noticing something weird with the date header. I used to be able to strip it out easily from the output with a simple pattern match, but now it seems like it's formatted differently and my filters don't catch it anymore.
+
+I'm on Python 3.9 on Ubuntu. I wonder if maybe a dependency got updated? I know httpx uses rich for the terminal output — maybe a new version of rich is changing how things render? Or maybe there was some kind of Unicode normalization change in a Python update?
+
+Is this an intentional change? HTTP headers are supposed to be case-insensitive in the protocol, but the way tools display them matters for downstream processing. It would be nice if the CLI preserved the original casing from the server response, like curl does.
+
+Also, I haven't confirmed this, but I think the JSON output ordering might have changed too? The keys in JSON responses seem to come out in a different order than before. Not sure if that's related.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-db920298 bash -c "cd /repo && pip install -e '.[cli]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-db920298 bash -c "cd /repo && python3 -m pytest tests/test_main.py::test_auth tests/test_main.py::test_binary tests/test_main.py::test_follow_redirects tests/test_main.py::test_get tests/test_main.py::test_json tests/test_main.py::test_post tests/test_main.py::test_redirects tests/test_main.py::test_verbose -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-db920298 bash -c "cd /repo && python3 -m pytest tests/test_main.py::test_auth tests/test_main.py::test_binary tests/test_main.py::test_follow_redirects tests/test_main.py::test_get tests/test_main.py::test_json tests/test_main.py::test_post tests/test_main.py::test_redirects tests/test_main.py::test_verbose -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-httpx-header_display_normalization-data_handling-3669fa7c_gpt-5.4_54vpvybu/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
