@@ -16,7 +16,7 @@ import rich.table
 
 from ._client import Client
 from ._exceptions import RequestError
-from ._models import SENSITIVE_HEADERS, Response
+from ._models import Response
 from ._status_codes import codes
 
 if typing.TYPE_CHECKING:
@@ -113,41 +113,15 @@ def get_lexer_for_response(response: Response) -> str:
     return ""  # pragma: no cover
 
 
-def _normalize_header_name(name: bytes) -> str:
-    """
-    Normalize a header name to Title-Case for display purposes.
-
-    For example, ``content-type`` becomes ``Content-Type``.
-    """
-    return name.decode("ascii").title()
-
-
-def _format_header_value(
-    name: str, value: bytes, *, mask_sensitive: bool = False
-) -> str:
-    """
-    Format a header value, optionally masking sensitive headers.
-    """
-    decoded = value.decode("ascii")
-    if mask_sensitive and name.lower() in SENSITIVE_HEADERS:
-        return "[secure]"
-    return decoded
-
-
-def format_request_headers(
-    request: httpcore.Request, http2: bool = False, *, verbose: bool = False
-) -> str:
+def format_request_headers(request: httpcore.Request, http2: bool = False) -> str:
     version = "HTTP/2" if http2 else "HTTP/1.1"
     headers = [
         (name.lower() if http2 else name, value) for name, value in request.headers
     ]
     method = request.method.decode("ascii")
     target = request.url.target.decode("ascii")
-    mask_sensitive = not verbose
     lines = [f"{method} {target} {version}"] + [
-        f"{_normalize_header_name(name)}: "
-        f"{_format_header_value(_normalize_header_name(name), value, mask_sensitive=mask_sensitive)}"
-        for name, value in headers
+        f"{name.decode('ascii')}: {value.decode('ascii')}" for name, value in headers
     ]
     return "\n".join(lines)
 
@@ -161,21 +135,18 @@ def format_response_headers(
     version = http_version.decode("ascii")
     reason = (
         codes.get_reason_phrase(status)
-        if not reason_phrase
+        if reason_phrase is None
         else reason_phrase.decode("ascii")
     )
     lines = [f"{version} {status} {reason}"] + [
-        f"{_normalize_header_name(name)}: {value.decode('ascii')}"
-        for name, value in headers
+        f"{name.decode('ascii')}: {value.decode('ascii')}" for name, value in headers
     ]
     return "\n".join(lines)
 
 
-def print_request_headers(
-    request: httpcore.Request, http2: bool = False, *, verbose: bool = False
-) -> None:
+def print_request_headers(request: httpcore.Request, http2: bool = False) -> None:
     console = rich.console.Console()
-    http_text = format_request_headers(request, http2=http2, verbose=verbose)
+    http_text = format_request_headers(request, http2=http2)
     syntax = rich.syntax.Syntax(http_text, "http", theme="ansi_dark", word_wrap=True)
     console.print(syntax)
     syntax = rich.syntax.Syntax("", "http", theme="ansi_dark", word_wrap=True)
@@ -203,7 +174,7 @@ def print_response(response: Response) -> None:
         if lexer_name.lower() == "json":
             try:
                 data = response.json()
-                text = json.dumps(data, indent=4, sort_keys=True)
+                text = json.dumps(data, indent=4)
             except ValueError:  # pragma: no cover
                 text = response.text
         else:
@@ -212,13 +183,7 @@ def print_response(response: Response) -> None:
         syntax = rich.syntax.Syntax(text, lexer_name, theme="ansi_dark", word_wrap=True)
         console.print(syntax)
     else:
-        content = response.content
-        size = len(content)
-        console.print(f"<{size} bytes of binary data>")
-        if size > 0:
-            preview_size = min(size, 64)
-            hex_preview = content[:preview_size].hex(" ")
-            console.print(f"  Preview: {hex_preview}{'...' if size > preview_size else ''}")
+        console.print(f"<{len(response.content)} bytes of binary data>")
 
 
 _PCTRTT = typing.Tuple[typing.Tuple[str, str], ...]
@@ -269,10 +234,10 @@ def trace(
             console.print(format_certificate(server_cert))
     elif name == "http11.send_request_headers.started" and verbose:
         request = info["request"]
-        print_request_headers(request, http2=False, verbose=verbose)
+        print_request_headers(request, http2=False)
     elif name == "http2.send_request_headers.started" and verbose:  # pragma: no cover
         request = info["request"]
-        print_request_headers(request, http2=True, verbose=verbose)
+        print_request_headers(request, http2=True)
     elif name == "http11.receive_response_headers.complete":
         http_version, status, reason_phrase, headers = info["return_value"]
         print_response_headers(http_version, status, reason_phrase, headers)
